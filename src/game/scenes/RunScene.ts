@@ -24,6 +24,7 @@ import { updateFoes } from '../combat/foes';
 import { enterPhase, updateBosses } from '../combat/boss';
 import { WaveDirector } from '../combat/waves';
 import { ChapterArena } from '../arena/ChapterArena';
+import { NavField } from '../nav/NavField';
 import { RIG_LEN, rigBaker, rigFrame, type RigAnim, type RigSheet } from '../rig';
 import { Puppet } from '../puppet/Puppet';
 import { bossOrder, foeOrder, heroOrder, prefetch, waveOrders, type RigOrder } from '../rig/roster';
@@ -120,6 +121,9 @@ export class RunScene extends Scene implements CombatCtx {
   hazards!: HazardField;
   feedback!: CombatFeedback;
   bounds = ARENA;
+  /** Navmesh Recast de l'arène : chargé en tâche de fond, null en attendant (marche directe). */
+  nav: NavField | null = null;
+  private navAlive = true;
   player = 0;
   time = 0;
   bless!: BlessingEngine;
@@ -310,6 +314,8 @@ export class RunScene extends Scene implements CombatCtx {
     this.reliefPuppets.clear();
     for (const s of this.puppetShadows.values()) s?.tex.destroy(true);
     this.puppetShadows.clear();
+    this.navAlive = false;
+    this.nav?.dispose(); this.nav = null;
     this.arena.destroy();
     this.vfx.destroy();
     this.hazards.clear();
@@ -1240,6 +1246,10 @@ export class RunScene extends Scene implements CombatCtx {
     // Générateur séparé : l'arène ne consomme pas l'aléatoire des vagues.
     this.arena = new ChapterArena(this.game, ARENA, new Rng((this.rng.seed ^ 0x5bd1e995) >>> 0), this.fx.light);
     this.physics.walls.push(...this.arena.walls);
+    // Pathfinding des ennemis autour des ruines (Recast, WASM chargé à la demande). `?nav=0` le coupe.
+    const navOff = typeof location !== 'undefined' && new URLSearchParams(location.search).get('nav') === '0';
+    this.navAlive = true;
+    if (!navOff) void NavField.create(ARENA, this.arena.walls).then((n) => { if (this.navAlive) this.nav = n; else n?.dispose(); });
     this.arena.setChapter(regionForWave(this.startWave), true);
   }
 

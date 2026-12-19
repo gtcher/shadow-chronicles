@@ -39,6 +39,9 @@ export function updateFoes(c: CombatCtx, dt: number): void {
           const l = Math.hypot(mx, my) || 1; mx /= l; my /= l;
           if (f.def.blink && d < 170 && f.blinkCd <= 0) blink(c, e, f, t, pt.x, pt.y, 340);
         }
+        // Un décor coupe la ligne droite vers le héros : suivre le chemin du navmesh (Recast).
+        const path = c.nav?.steer(e, t.x, t.y, pt.x, pt.y, c.time);
+        if (path) { mx = path.x; my = path.y; }
         v.x += (mx * sp - v.x) * k;
         v.y += (my * sp - v.y) * k;
         if (f.def.summons && f.summonCd <= 0 && d < 700) summon(c, f, t.x, t.y);
@@ -146,6 +149,7 @@ export function blink(c: CombatCtx, e: number, f: FoeC, t: { x: number; y: numbe
     if (nx < b.x + 80 || nx > b.x + b.w - 80 || ny < b.y + 80 || ny > b.y + b.h - 80) continue;
     c.particles.emit(t.x, t.y - BODY_Y, { color: 0xb07bff, count: 14, speed: 160, size: 0.6, life: 0.4 });
     t.x = t.prevX = nx; t.y = t.prevY = ny;
+    c.nav?.forget(e);
     c.particles.emit(t.x, t.y - BODY_Y, { color: 0xb07bff, count: 14, speed: 160, size: 0.6, life: 0.4 });
     f.blinkCd = 4;
     void e;

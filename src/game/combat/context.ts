@@ -1,4 +1,5 @@
 import type { Game, PhysicsSystem, Rect, Rng, World } from '@engine';
+import type { NavField } from '../nav/NavField';
 import type { GameEvents } from '../events';
 import type { FxTextures } from '../textures';
 import type { CombatFeedback } from './feedback';
@@ -70,6 +71,8 @@ export interface CombatCtx {
   readonly loot: LootSystem;
   /** Modificateurs (pactes, défi quotidien, Cauchemar). */
   readonly mods: RunMods;
+  /** Navmesh Recast de l'arène (null tant qu'il charge, ou s'il est indisponible). */
+  readonly nav?: NavField | null;
   damageFoe(e: number, dmg: number, o?: FoeHitOpts): void;
   /** Renvoie vrai si le coup a porté (faux : invulnérable / esquive). */
   hurtHero(dmg: number, o?: HeroHitOpts): boolean;

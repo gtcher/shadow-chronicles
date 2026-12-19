@@ -185,6 +185,7 @@ la formule (`gradePixel`) testée dans `tests/grade.test.ts`. `ChapterArena.setC
 | `combat/rules.ts` | règles pures testées : dégâts, plan des vagues, phases (68 % / 34 %), géométrie des zones |
 | `combat/hero.ts` | contrôle du héros, techniques, esquive (2 charges, invulnérable 0,34 s), potion (touche 4 / F) |
 | `combat/foes.ts` · `boss.ts` | IA : déplacement → télégraphe au sol → attaque → récupération ; motifs des boss par phase |
+| `nav/NavField.ts` | pathfinding Recast/Detour (`recast-navigation`, WASM ≈ 190 Ko gzip chargé à la demande) : navmesh de l'arène construit une fois depuis `arena.walls` ; un ennemi dont la ligne droite vers le héros est coupée par un décor suit le chemin (recalcul toutes les 0,4 s), sinon son IA est inchangée. `?nav=0` le coupe ; tant qu'il charge : marche directe. Test : `tests/e2e/nav.spec.ts` |
 | `combat/hazards.ts` | zones télégraphiées (cercle, anneau, ligne, cône, croix) côté ennemi ou héros |
 | `combat/waves.ts` | directeur de vagues : 1 → 20 (boss en 5/10/15/20) puis infini |
 | `scenes/RunScene.ts` | la run : implémente `CombatCtx`, dégâts, contacts, Vfx, `snapshot()` pour l'UI |

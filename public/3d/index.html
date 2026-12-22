@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Shadow Chronicles 3D</title>
+<meta name="claude:search" content="Shadow Chronicles 3D : roguelike d'action dark fantasy en vue 3/4, fait avec Godot. Quatre héros, vingt vagues, quatre gardiens, butin, Sanctuaire et défi du jour, au clavier, à la manette ou au doigt.">
+<style>
+html,body{margin:0;height:100%;background:#07101c;color:#f1e5ca;overflow:hidden;touch-action:none;font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+canvas{display:block;outline:none}
+#status{position:absolute;inset:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1b2f4a,#07101c 65%);text-align:center;padding:24px;box-sizing:border-box}
+#status h1{margin:0;font-size:clamp(30px,6vw,52px);line-height:1.05;letter-spacing:.06em;color:#d5b77e}
+#bar{width:min(340px,80%);height:8px;border:1px solid #937444;background:#0b1626}
+#bar i{display:block;height:100%;width:0;background:#d5b77e}
+#msg{max-width:32em;margin:0}
+#turn{display:none;position:absolute;inset:0;z-index:2;background:#07101c;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:22px}
+@media (orientation:portrait) and (pointer:coarse){#turn{display:flex}}
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="status"><h1>Shadow Chronicles</h1><div id="bar"><i></i></div><p id="msg">La cour s'éveille…</p></div>
+<div id="turn">Tourne ton téléphone : le jeu se joue en largeur.</div>
+<script>
+// Le moteur est livré compressé (x.wasm.bin = x.wasm en gzip) : 4 fois plus léger à télécharger.
+{
+  const real = window.fetch.bind(window);
+  window.fetch = async (url, opt) => {
+    const path = String(url?.url ?? url).split('?')[0];
+    if (!path.endsWith('.wasm')) return real(url, opt);
+    const r = await real(path + '.bin');
+    if (!r.ok) return r;
+    return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+  };
+}
+</script>
+<script src="index.js"></script>
+<script>
+{
+  const box = document.getElementById('status'), msg = document.getElementById('msg'), bar = document.querySelector('#bar i');
+  const fail = (e) => { console.error(e); msg.textContent = 'Le jeu n\'a pas pu démarrer : ' + (e?.message ?? e); };
+  const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":86464176,"index.wasm":1508095},"focusCanvas":true,"gdextensionLibs":["libeffekseer.nothreads.wasm"],"godotPoolSize":4});
+  const missing = Engine.getMissingFeatures({ threads: false });
+  // Au doigt : plein écran et écran en largeur dès le premier appui, quand le navigateur le permet.
+  if (matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/.test(navigator.userAgent)) addEventListener('touchend', async () => {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      await screen.orientation.lock('landscape');
+    } catch {}
+  }, { capture: true, passive: true, once: true });
+  if (missing.length) fail('ce navigateur ne gère pas ' + missing.join(', '));
+  else engine.startGame({ onProgress: (a, b) => { if (b > 0) bar.style.width = Math.min(100, a / b * 100) + '%'; } }).then(() => box.remove(), fail);
+}
+</script>
+</body>
+</html>
+

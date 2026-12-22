@@ -32,6 +32,12 @@ Le jeu est une **PWA** : installable sur ordinateur, Android et iPhone, jouable 
 
 `base: './'` dans `vite.config.ts` : le jeu fonctionne dans n'importe quel sous-dossier, sans réglage.
 
+## Jeu 3D (Godot)
+L'export web de Godot est dans `public/3d/` et se publie avec le reste, sur `https://gtcher.github.io/shadow-chronicles/3d`.
+- **Nouvelle version** : remplacer les fichiers de `public/3d/` par le nouvel export (sans threads, `.wasm.bin` gzip, sans les `.wasm` bruts), puis fusionner sur `main`. Chaque fichier doit peser moins de 100 Mo (limite GitHub).
+- Le service worker du jeu 2D l'ignore : ni précache, ni interception. L'export n'a donc pas de mode hors ligne.
+- **Partager le lien sans `/` final** : chez un joueur qui a encore l'ancien service worker, `/3d` affiche le jeu 2D quelques secondes puis passe au jeu 3D.
+
 ## Autres hébergeurs
 `npm run build` puis servir `dist/` en HTTPS (Netlify, Cloudflare Pages, itch.io en « HTML5 » : zipper le contenu de `dist/`).
 Conseil d'en-têtes : `sw.js` et `index.html` sans cache long (`Cache-Control: no-cache`), `js/*` immuables.

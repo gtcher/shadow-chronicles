@@ -8,8 +8,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-/** Fichiers jamais mis en cache hors ligne (outils, cartes de sources). */
-const SKIP = [/\.map$/, /^sw\.js$/, /^ui-preview\.html$/, /(^|\/)\.DS_Store$/];
+/** Fichiers jamais mis en cache hors ligne (outils, cartes de sources, jeu 3D de ~100 Mo). */
+const SKIP = [/^3d\//, /\.map$/, /^sw\.js$/, /^ui-preview\.html$/, /(^|\/)\.DS_Store$/];
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
